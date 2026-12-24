@@ -12,6 +12,13 @@
 | `agent-models` | Check or change an agent role's model or effort, verify settings, investigate `MODEL-MISMATCH`, or wire a model launcher | Run `show` and `doctor` before answering, and `verify` for actual runs. Never rely on memory. Questions about an experimental baseline belong with the experiment. |
 | `prun` | Parallel work, independent checks, broad searches, separable revisions, 并行核对 | The primary assesses execution separately from domain selection. A request to work alone stays solo. |
 
+## Research papers
+
+Keep `agent-style` active. Use the [Princeton guides](research/README.md) for editorial advice within the author’s brief and venue requirements. Read only the sections relevant to the task.
+
+- **Writing and review** (论文写作、润色、审稿). Consult the [Writing Guide](research/writing-guide/README.md) or [中文版](research/writing-guide/README_CN.md) for structure, language and citations. Preserve the evidence, uncertainty and scope of each claim.
+- **Figures, tables and captions** (论文绘图、表格、图注). Consult the [Figure & Table Guide](research/figure-guide/README.md) or [中文版](research/figure-guide/README_CN.md) alongside the selected figure skill. Check labels at publication size, units, caption clarity and consistency across panels.
+
 ## Overlapping requests
 
 For paper and proposal explanatory figures, including overviews (总览图, 图 1), read `editable-figure/references/gallery/index.md` through skill lookup even for a local variant or prompt-only work. Apply the gallery's required preference-first protocol for Yue Zhao. For other authors, confirm their own preferences. Inspect relevant images and feedback, map confirmed choices into the brief and compare the result with them. Keep requested SVG, screenshot, TikZ and prompt-only formats. Reading the gallery does not require PowerPoint.
