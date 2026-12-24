@@ -2113,21 +2113,17 @@ def _load_project_observations(project_root: Path):
     out = []
     for name in merged_lists:
         for entry in merged_lists[name]:
-            # Sourceless project entries naming a bundled default (e.g.,
-            # ``rule_packs: [{name: agent-style}]``) inherit the upstream
-            # identity from packs.yaml so they compare equal to the lock
-            # entry the composer writes. Sourceless non-default names
-            # fall through to the standard helper (returns a sentinel
-            # identity that will compare distinct from any remote
-            # source).
-            if (
-                isinstance(entry, dict)
-                and entry.get("name") in _DEFAULT_V2_SELECTIONS
-                and entry.get("source") is None
-            ):
-                ident = _identity_for_default_selection(entry["name"], project_root)
-            else:
-                ident = _identity_for_user_entry(entry)
+            # The composer records optional built-ins as bundled too.
+            # Only inherit an identity for a known manifest entry. Keep
+            # explicit sources, ref pins and unknown names distinguishable.
+            ident = _identity_for_user_entry(entry)
+            if entry.get("source") is None:
+                if name in _DEFAULT_V2_SELECTIONS:
+                    ident = _identity_for_default_selection(name, project_root)
+                elif not entry.get("ref"):
+                    pack = _manifest_pack_from_path(_bundled_packs_yaml_path(), name, strict=False)
+                    if pack is not None and not pack.get("source"):
+                        ident = _identity_from_manifest_pack(name, pack)
             if ident is not None:
                 out.append(ident)
     return out

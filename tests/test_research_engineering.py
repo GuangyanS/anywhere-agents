@@ -55,12 +55,20 @@ class ResearchEngineeringTest(unittest.TestCase):
             env = {k: os.environ[k] for k in ("PATH", "DEVELOPER_DIR", "LANG") if k in os.environ}
             env["HOME"] = temp
             subprocess.run(["git", "init", "-q", str(project)], env=env, check=True)
+            env["PYTHONPATH"] = str(ROOT / "packages/pypi")
             for enabled in (False, True):
                 selection = ["aa-core-skills"] + ([PACK] if enabled else [])
                 (project / "agent-config.yaml").write_text("packs: []\n")
                 (project / "agent-config.local.yaml").write_text(yaml.safe_dump({"packs": selection}))
                 subprocess.run([sys.executable, str(ROOT / "scripts/compose_packs.py"), "--root", str(project)],
                                check=True, env=env)
+                verify = subprocess.run(
+                    [sys.executable, "-c", "from anywhere_agents.cli import main; raise SystemExit(main())",
+                     "pack", "verify"],
+                    cwd=project, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+                self.assertEqual(PACK in verify.stdout, enabled)
                 for name in ("arena", "benchmark-checklist", "correct", "reflect", "show-me-your-work"):
                     self.assertEqual((project / ".agents/skills" / name / "SKILL.md").is_file(), enabled)
                     self.assertEqual((project / ".claude/commands" / (name + ".md")).is_file(), enabled)
