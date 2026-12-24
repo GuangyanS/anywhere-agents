@@ -48,6 +48,8 @@ Operational principle: better to under-flag a real signal than to cry wolf so of
 
 ## Phase 2.5 methods
 
+For an adversarial code review, state the expected behavior and try a small safe reproducer for each suspected defect in scope. Record the command, expected and actual results, and affected lines. Group duplicates by cause. Distinguish reproduced failures from plausible risks and blocked checks. A missing dependency or failed setup is inconclusive. Use the existing reviewer channels and verification rules. For performance claims, consult `benchmark-checklist` when installed.
+
 Pick the cheapest applicable method per claim type:
 
 | Claim type | Verification method |

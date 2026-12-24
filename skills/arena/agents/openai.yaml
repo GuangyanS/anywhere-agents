@@ -1,0 +1,6 @@
+interface:
+  display_name: "Arena"
+  short_description: "Compare competing solutions under the same rubric"
+  default_prompt: "Use $arena for the requested task and report the evidence."
+policy:
+  allow_implicit_invocation: true

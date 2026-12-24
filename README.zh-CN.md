@@ -8,38 +8,27 @@
   <img src="docs/assets/brand/logo.svg" alt="anywhere-agents" width="340">
 </picture>
 
-# Claude Code 和 Codex 共用一套 Harness
+# Anywhere Agents 科研版
 
-</div>
+在 Codex 或 Claude Code 里核对 GPU 加速比、比较实现方案、制作论文图表。
 
-> [!IMPORTANT]
-> **高度个性化（Highly personalized）。** 这是 [Yue Zhao](https://yzhao062.github.io) 在南加州大学日常使用的工作流，包含他的写作规则、Shell 权限、模型选择和审查流程。**即使只在测试仓库中应用，也会修改你主目录下的设置。** 运行前请先[检查默认设置](#应用前先检查)。
-
-<div align="center">
-
-[![PyPI](https://img.shields.io/pypi/v/anywhere-agents?color=8b2635&label=PyPI)](https://pypi.org/project/anywhere-agents/)
-[![npm](https://img.shields.io/npm/v/anywhere-agents?color=8b2635&label=npm)](https://www.npmjs.com/package/anywhere-agents)
-[![License](https://img.shields.io/badge/License-Apache_2.0-8b2635.svg)](LICENSE)
-[![CI](https://github.com/yzhao062/anywhere-agents/actions/workflows/validate.yml/badge.svg)](https://github.com/yzhao062/anywhere-agents/actions/workflows/validate.yml)
-[![GitHub stars](https://img.shields.io/github/stars/yzhao062/anywhere-agents?style=social&cacheSeconds=300)](https://github.com/yzhao062/anywhere-agents)
+[![License](https://img.shields.io/badge/license-Apache_2.0-8b2635)](LICENSE)
+[![Research skills](https://img.shields.io/badge/research_skills-MIT-315b70)](skills/arena/LICENSE)
+[![Codex](https://img.shields.io/badge/Codex-skills-315b70)](https://developers.openai.com/codex/skills/)
+[![Claude Code](https://img.shields.io/badge/Claude_Code-commands-8b2635)](.claude/commands)
 
 **[English](README.md) · 中文** · [安装](#安装) · [试做一个任务](#试做一个任务) · [自定义](#自定义) · [文档](https://anywhere-agents.readthedocs.io/en/latest/)
 
 </div>
 
-切换智能体时，项目规则保持不变。Claude Code 和 Codex 都能主导任务，根据你要的交付物选择技能，并请对方独立审查结果。
+**“我的 kernel 从 12 ms 降到 8 ms，论文能写推理加速 1.5 倍吗？”** 这组数字支持的是 kernel 加速比。要写成推理加速，还需要端到端测量。可选的科研技能包会帮你在写论文前找出这种证据缺口。
 
-![示例：Claude Code 修复了处理空列表时的错误。Codex 对照项目规则检查暂存的改动，发现缺少回归测试，要求补上。](docs/hero.png)
+本仓库基于 [Yue Zhao 的 Anywhere Agents](https://github.com/yzhao062/anywhere-agents)，在核心路由中加入 [Princeton 写作和绘图指南](skills/my-router/references/research/)，并适配了部分 PStack 工作流。[从空项目开始](#安装)。
 
 ## 应用前先检查
 
-在项目根目录用 [pipx](https://pipx.pypa.io/) 预览启动器会执行的操作。
-
-```bash
-pipx run anywhere-agents --dry-run
-```
-
-这条命令只打印初始化脚本的下载地址、保存位置和执行命令，**不会**列出文件改动。pipx 可能会下载命令行工具（CLI）。实际应用时，启动器会从 `main` 分支获取脚本，因此即使固定了启动器版本，规则和技能仍可能更新。
+> [!WARNING]
+> 初始化会替换项目文件，也可能更改其他项目共用的用户设置。请先检查下表中的权限，建议在临时账号或虚拟机中试用。
 
 | 检查项 | 会有哪些变化 |
 |---|---|
@@ -52,34 +41,35 @@ pipx run anywhere-agents --dry-run
 
 ## 安装
 
-准备好 Git 2.25 或更高版本、Python 3.9 或更高版本和 PyYAML。macOS 或 Linux 用户使用 Bash，Windows 用户使用 PowerShell。请另行安装并登录你要使用的智能体。以下命令在目标项目根目录运行，请勿在 `anywhere-agents` 源码仓库中运行。
+准备好 Git 2.25 或更高版本、Python 3.9 或更高版本和 PyYAML。macOS 或 Linux 用户使用 Bash，Windows 用户使用 PowerShell。请另行安装并登录你要使用的智能体。
+
+在 macOS 或 Linux 的空目录中运行下面的 Bash 命令。公开的 PyPI 和 npm 启动器来自上游，本例从本仓库加载科研技能包。
 
 ```bash
-pipx install anywhere-agents
-anywhere-agents
-anywhere-agents pack verify
+git clone https://github.com/GuangyanS/anywhere-agents.git &&
+mkdir research-demo && cd research-demo && git init &&
+printf 'packs: [research-engineering]\n' > agent-config.local.yaml &&
+bash ../anywhere-agents/bootstrap/bootstrap.sh GuangyanS/anywhere-agents &&
+codex -c project_doc_max_bytes=262144
 ```
 
-三条命令依次安装 Python CLI、应用配置、检查部署结果。首次按默认设置安装后，应能看到 `agent-style` 和 `aa-core-skills`。`pack list` 显示的是用户自行选择的包，即使两个默认包都已安装，列表也可能为空。
-
-检查最新的 `.agent-config/last-run.json`，确认 `completed: true` 和 `last_phase: finalize`，然后查看 CLI 的最终输出。Shell 脚本执行完后，Python 启动器还会根据配置核对和同步已部署的包。
-
-**首次启动 Codex 前**，在 `~/.codex/config.toml` 顶层设置 `project_doc_max_bytes = 262144`，因为合并后的规则可能超过默认的 32 KiB。Bash 安装脚本可在已有的 Codex 配置目录中注册[防护钩子](https://anywhere-agents.readthedocs.io/en/latest/guard-hook/)，请检查命令后再决定是否信任。PowerShell 安装脚本不会注册该钩子。推送和发布时，Claude Code 可以通过钩子请求确认，[Codex](https://anywhere-agents.readthedocs.io/en/latest/codex/) 则依赖对话中的批准。
-
-重新开启智能体会话。如果缺少预期的技能，请[查看会话启动信息](https://anywhere-agents.readthedocs.io/en/latest/session-banner/)。
-
-<details>
-<summary>其他启动方式、刷新和卸载</summary>
-
-单次运行可用 `pipx run anywhere-agents`，也可以用 `uv tool install anywhere-agents` 安装 CLI。使用 Node.js 14 或更高版本时，先用 `npx anywhere-agents --dry-run` 预览 Shell 脚本的执行方式，再用 `npx anywhere-agents` 执行。管理配置包和卸载时需要 Python CLI。环境要求、直接运行脚本的方法和故障排查见[安装指南](https://anywhere-agents.readthedocs.io/en/latest/install/)。
-
-Claude Code 通过 SessionStart 钩子刷新已配置的项目。Codex 按 `AGENTS.md` 中的指令操作。运行 `anywhere-agents` 可手动刷新。升级软件包会更新启动器，初始化脚本则从配置的上游获取内容，默认上游是本仓库。
-
-运行 `anywhere-agents uninstall --all` 前，请先了解[卸载范围](https://anywhere-agents.readthedocs.io/en/latest/install/#uninstalling)。删除部署记录中的文件无法还原所有旧设置和权限。
-
-</details>
+首次配置后，用最后一行命令或 `claude` 打开新会话。检查 `.agent-config/last-run.json` 中的 `completed: true`。已有项目请把 `research-engineering` 加入原来的 `packs` 列表。省略这个包也能使用核心技能和 Princeton 指南。
 
 ## 试做一个任务
+
+直接说需求即可。Codex 可以根据描述选择技能，但不保证每次都命中。要明确指定技能，请在 Codex 使用下表命令，在 Claude Code 把开头的 `$` 换成 `/`。
+
+| 试着这样问 | Codex 技能 |
+|---|---|
+| 这个延迟结论在不同 batch size 下成立吗？ | [`$benchmark-checklist`](skills/benchmark-checklist/SKILL.md) |
+| 用同一套验收测试比较两种实现。 | [`$arena`](skills/arena/SKILL.md) |
+| 记录每个实验决策和对应证据。 | [`$show-me-your-work`](skills/show-me-your-work/SKILL.md) |
+| 复盘这次实验，哪些步骤值得复用？ | [`$reflect`](skills/reflect/SKILL.md) |
+| 这个错误反复出现，怎样避免再次发生？ | [`$correct`](skills/correct/SKILL.md) |
+
+选择技能本身不会授权额外的模型调用或共享规则修改。用 `$arena` 比较同一问题的多种方案，用 `$prun` 分配不同任务。审查时可以要求 `$implement-review` 复现疑似缺陷，把已确认的失败和待核实的问题分开。
+
+![示例：Claude Code 修复了处理空列表时的错误。Codex 对照项目规则检查暂存的改动，发现缺少回归测试，要求补上。](docs/hero.png)
 
 把下面这条约定写进 `AGENTS.local.md`，要求每次修复错误都补一项回归测试。下次刷新时，这条约定会保留。
 
@@ -131,6 +121,39 @@ For every bug fix, add a regression test.
 | 仅用于当前工作区的配置包 | `agent-config.local.yaml` |
 | 跨项目共用的权限、钩子和默认模型 | 自己 Fork 的仓库中的[用户设置](user/settings.json)和[模型注册表](user/agent-models.json) |
 
+<details>
+<summary>上游 CLI、刷新与卸载</summary>
+
+在项目根目录用 [pipx](https://pipx.pypa.io/) 预览启动器会执行的操作。
+
+```bash
+pipx run anywhere-agents --dry-run
+```
+
+这条命令只打印初始化脚本的下载地址、保存位置和执行命令，**不会**列出文件改动。pipx 可能会下载命令行工具（CLI）。实际应用时，启动器会从 `main` 分支获取脚本，因此即使固定了启动器版本，规则和技能仍可能更新。
+
+```bash
+pipx install anywhere-agents
+anywhere-agents
+anywhere-agents pack verify
+```
+
+三条命令依次安装 Python CLI、应用配置、检查部署结果。首次按默认设置安装后，应能看到 `agent-style` 和 `aa-core-skills`。`pack list` 显示的是用户自行选择的包，即使两个默认包都已安装，列表也可能为空。
+
+检查最新的 `.agent-config/last-run.json`，确认 `completed: true` 和 `last_phase: finalize`，然后查看 CLI 的最终输出。Shell 脚本执行完后，Python 启动器还会根据配置核对和同步已部署的包。
+
+**首次启动 Codex 前**，在 `~/.codex/config.toml` 顶层设置 `project_doc_max_bytes = 262144`，因为合并后的规则可能超过默认的 32 KiB。Bash 安装脚本可在已有的 Codex 配置目录中注册[防护钩子](https://anywhere-agents.readthedocs.io/en/latest/guard-hook/)，请检查命令后再决定是否信任。PowerShell 安装脚本不会注册该钩子。推送和发布时，Claude Code 可以通过钩子请求确认，[Codex](https://anywhere-agents.readthedocs.io/en/latest/codex/) 则依赖对话中的批准。
+
+重新开启智能体会话。如果缺少预期的技能，请[查看会话启动信息](https://anywhere-agents.readthedocs.io/en/latest/session-banner/)。
+
+单次运行可用 `pipx run anywhere-agents`，也可以用 `uv tool install anywhere-agents` 安装 CLI。使用 Node.js 14 或更高版本时，先用 `npx anywhere-agents --dry-run` 预览 Shell 脚本的执行方式，再用 `npx anywhere-agents` 执行。管理配置包和卸载时需要 Python CLI。环境要求、直接运行脚本的方法和故障排查见[安装指南](https://anywhere-agents.readthedocs.io/en/latest/install/)。
+
+Claude Code 通过 SessionStart 钩子刷新已配置的项目。Codex 按 `AGENTS.md` 中的指令操作。运行 `anywhere-agents` 可手动刷新。升级软件包会更新启动器，初始化脚本则从配置的上游获取内容，上游 CLI 默认指向 `yzhao062/anywhere-agents`。
+
+运行 `anywhere-agents uninstall --all` 前，请先了解[卸载范围](https://anywhere-agents.readthedocs.io/en/latest/install/#uninstalling)。删除部署记录中的文件无法还原所有旧设置和权限。
+
+</details>
+
 ### 用命令行管理配置包
 
 规则包会添加指令。主动型配置包还可以安装可执行技能、命令、钩子或权限。添加前请先检查来源。[agent-pack 示例](https://github.com/yzhao062/agent-pack)包含维护者的个人资料和学术工作流，你可以 Fork 后改成自己的版本。
@@ -152,10 +175,12 @@ anywhere-agents pack verify
 
 [文件指南](https://anywhere-agents.readthedocs.io/en/latest/agents-md/)介绍了初始化脚本如何生成 `AGENTS.md`、`CLAUDE.md` 和 `agents/codex.md`。默认的 [agent-style](https://github.com/yzhao062/agent-style) 配置包由独立项目维护。其他工具也可以读取 `AGENTS.md`，本项目测试的是由 Claude Code 和 Codex 分别主导任务的流程。
 
-Yue Zhao 在南加州大学（USC）的研究和软件开发中使用这套配置，包括 [PyOD](https://github.com/yzhao062/pyod) 的开发。有关支持范围，请参阅[贡献指南](CONTRIBUTING.md)。已发布和未发布的改动见[更新日志](CHANGELOG.md)。
+Yue Zhao 在南加州大学（USC）的研究和软件开发中使用上游配置，包括 [PyOD](https://github.com/yzhao062/pyod) 的开发。有关支持范围，请参阅[贡献指南](CONTRIBUTING.md)。已发布和未发布的改动见[更新日志](CHANGELOG.md)。
 
 </details>
 
 ## 许可证
+
+科研工作流改编自 Lauren Tan 的 [PStack](https://github.com/backnotprop/pstack/tree/8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7)（[MIT](skills/arena/LICENSE)）。Zhuang Liu 的 [Princeton 指南](skills/my-router/references/research/README.md) 使用 CC BY 4.0。
 
 [Apache 2.0](LICENSE) · [返回顶部](#readme-top)

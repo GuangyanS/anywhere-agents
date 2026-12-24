@@ -96,3 +96,39 @@ packs:
             to: .claude/skills/agent-models/
           - from: .claude/commands/agent-models.md
             to: .claude/commands/agent-models.md
+
+  - name: research-engineering
+    description: Optional research workflows adapted from PStack.
+    update_policy: prompt
+    hosts: [claude-code, codex]
+    active:
+      - kind: skill
+        files:
+          - from: skills/benchmark-checklist/
+            to: .claude/skills/benchmark-checklist/
+          - from: .claude/commands/benchmark-checklist.md
+            to: .claude/commands/benchmark-checklist.md
+      - kind: skill
+        files:
+          - from: skills/arena/
+            to: .claude/skills/arena/
+          - from: .claude/commands/arena.md
+            to: .claude/commands/arena.md
+      - kind: skill
+        files:
+          - from: skills/show-me-your-work/
+            to: .claude/skills/show-me-your-work/
+          - from: .claude/commands/show-me-your-work.md
+            to: .claude/commands/show-me-your-work.md
+      - kind: skill
+        files:
+          - from: skills/reflect/
+            to: .claude/skills/reflect/
+          - from: .claude/commands/reflect.md
+            to: .claude/commands/reflect.md
+      - kind: skill
+        files:
+          - from: skills/correct/
+            to: .claude/skills/correct/
+          - from: .claude/commands/correct.md
+            to: .claude/commands/correct.md

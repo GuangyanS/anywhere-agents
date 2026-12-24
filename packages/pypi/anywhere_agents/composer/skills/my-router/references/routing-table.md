@@ -12,6 +12,20 @@
 | `agent-models` | Check or change an agent role's model or effort, verify settings, investigate `MODEL-MISMATCH`, or wire a model launcher | Run `show` and `doctor` before answering, and `verify` for actual runs. Never rely on memory. Questions about an experimental baseline belong with the experiment. |
 | `prun` | Parallel work, independent checks, broad searches, separable revisions, 并行核对 | The primary assesses execution separately from domain selection. A request to work alone stays solo. |
 
+## Optional research engineering
+
+Use these routes only when the corresponding skill is installed. Match intent in any language. A match alone never authorizes paid runs, additional agents, history access or shared edits.
+
+| Request | Skill |
+|---|---|
+| Validate or publish timing, throughput or speedup claims | `benchmark-checklist` |
+| Compare candidates for one deliverable | `arena` (use `prun` for authorized parallel attempts) |
+| Keep an evidence-backed decision log | `show-me-your-work` |
+| Extract lessons from completed work | `reflect` |
+| Prevent a recurring mistake | `correct` |
+
+For adversarial code review use `implement-review` and its Phase 2.5 reproduction guidance. Independent review and candidate generation stay separate.
+
 ## Research papers
 
 Keep `agent-style` active. Use the [Princeton guides](research/README.md) for editorial advice within the author’s brief and venue requirements. Read only the sections relevant to the task.

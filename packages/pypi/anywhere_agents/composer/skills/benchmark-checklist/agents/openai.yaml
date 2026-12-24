@@ -1,0 +1,6 @@
+interface:
+  display_name: "Benchmark checklist"
+  short_description: "Validate speedups, regressions and GPU measurements"
+  default_prompt: "Use $benchmark-checklist for the requested task and report the evidence."
+policy:
+  allow_implicit_invocation: true
